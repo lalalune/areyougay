@@ -1,3 +1,5 @@
+import {stampLabel} from './scoring.js'
+
 export const tagline = "Powered by AI, so it can't be wrong."
 export const quips = [
   "Straighter than the receipt for your khakis.",
@@ -39,6 +41,37 @@ export function meter(n, home=false) {
   </g></svg>`
 }
 
+// Both the browser's selfie JPEG and the static OG images render this SVG.
+function cardStamp(n,x,y,scale=1) {
+  const label=stampLabel(n)
+  // Half-widths include room for the stars beside the Anton lettering.
+  const [half,paint]={
+    STRAIGHT:[192,'#008348'],CURIOUS:[180,'#d51e27'],BISEXUAL:[192,'#195be5'],
+    GAY:[123,'#ec147d'],'GAY AF':[162,'url(#rainbowInk)']
+  }[label]
+  const stars=[44-half,half-44].map(cx=>`<path d="M${cx} -18l5 12 14 1-11 9 4 14-12-8-12 8 4-14-11-9 14-1Z"/>`).join('')
+  return `<defs>
+    <linearGradient id="rainbowInk" gradientUnits="userSpaceOnUse" x1="-150" y1="-40" x2="150" y2="40">
+      <stop stop-color="#e31432"/><stop offset=".25" stop-color="#fa6000"/><stop offset=".38" stop-color="#e7a300"/>
+      <stop offset=".51" stop-color="#00a151"/><stop offset=".65" stop-color="#1165ef"/>
+      <stop offset=".81" stop-color="#8629e7"/><stop offset="1" stop-color="#e31487"/>
+    </linearGradient>
+    <filter id="stampWear">
+      <feTurbulence type="fractalNoise" baseFrequency=".38" numOctaves="3"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -2.48"/>
+      <feComposite in="SourceGraphic" operator="in"/>
+    </filter>
+  </defs>
+  <g transform="translate(${x} ${y}) rotate(5) scale(${scale})" fill="${paint}" filter="url(#stampWear)">
+    <g fill="none" stroke="${paint}">
+      <rect x="-${half}" y="-46" width="${2*half}" height="92" rx="9" stroke-width="6"/>
+      <rect x="-${half-8}" y="-38" width="${2*half-16}" height="76" rx="3" stroke-width="2"/>
+    </g>
+    ${stars}
+    <text y="26" text-anchor="middle" font-family="Anton" font-size="60" letter-spacing="3">${label}</text>
+  </g>`
+}
+
 export function card(n, fonts='', photo='') {
   const big = n ? number(n) : 'GAY?'
   const artwork = photo ? `
@@ -49,17 +82,19 @@ export function card(n, fonts='', photo='') {
       <text x="228" y="462" text-anchor="middle" font-family="Permanent Marker" font-size="25" fill="${ink}">My gay reading</text>
     </g>
     <g text-anchor="middle" font-family="Anton">
-      <text x="850" y="56" font-size="42" fill="${ink}">GAY METER  /  10</text>
-      <text x="850" y="229" font-size="180" fill="${ink}" stroke="${ink}" stroke-linejoin="round" stroke-width="12">${big}</text>
-      <text x="850" y="222" font-size="180" fill="${pink}" stroke="${ink}" stroke-linejoin="round" stroke-width="5">${big}</text>
+      <text x="850" y="47" font-size="37" fill="${ink}">GAY METER  /  10</text>
+      <text x="850" y="180" font-size="132" fill="${ink}" stroke="${ink}" stroke-linejoin="round" stroke-width="10">${big}</text>
+      <text x="850" y="174" font-size="132" fill="${pink}" stroke="${ink}" stroke-linejoin="round" stroke-width="4">${big}</text>
     </g>
-    <g transform="translate(620 236) scale(1.08)">${meter(n).replace('<svg ','<svg width="420" height="252" ')}</g>
+    ${cardStamp(n,850,243,.8)}
+    <g transform="translate(669 293) scale(.86)">${meter(n).replace('<svg ','<svg width="420" height="252" ')}</g>
     ${star(552,83,34)}${star(1110,94,40)}${star(1141,143,22,pink)}` : `
-    <g transform="translate(310 282) rotate(-6) skewX(-6)" text-anchor="middle" font-family="Anton" fill="${ink}">
+    <g transform="${n?'translate(310 175) scale(.93)':'translate(310 282)'} rotate(-6) skewX(-6)" text-anchor="middle" font-family="Anton" fill="${ink}">
       <text y="-64" font-size="${n?66:125}">${n?'GAY METER  /  10':'ARE YOU'}</text>
       <text y="167" font-size="236" stroke="${ink}" stroke-linejoin="round" stroke-width="12">${big}</text>
       <text y="160" font-size="236" fill="${pink}" stroke="${ink}" stroke-linejoin="round" stroke-width="5">${big}</text>
     </g>
+    ${n?cardStamp(n,310,428):''}
     <g transform="translate(602 106) scale(1.28)">${meter(n,!n).replace('<svg ','<svg width="420" height="252" ')}</g>
     ${star(560,93,42)}${star(1086,129,46)}${star(1134,168,24,pink)}`
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">

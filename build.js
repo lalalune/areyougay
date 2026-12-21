@@ -14,7 +14,8 @@ const fonts = ['Anton','DM Sans','Permanent Marker'].map(name=>`@font-face{font-
 const template=read('src/page.html').replace('%%logo%%',logo).replace('%%icon%%',encodeURIComponent(logo))
  .replace('%%css%%',()=>fonts+read('src/style.css'))
  .replace(/%%sample(\d)%%/g,(_,i)=>data('sample-'+i+'.webp','image/webp'))
-const shared=['shared','scoring'].map(name=>read('src/'+name+'.js').replace(/^export /gm,'')).join('\n')
+const shared=['shared','scoring'].map(name=>read('src/'+name+'.js')
+ .replace("import {stampLabel} from './scoring.js'\n",'').replace(/^export /gm,'')).join('\n')
 const sharing=read('src/share.js')
 function compile(client){
   const script=[shared,read(client),sharing].join('\n')
