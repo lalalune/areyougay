@@ -93,7 +93,7 @@ try{
      await p.click('#shareScore')
      await p.waitForSelector('#save')
      assert.match(await p.getAttribute('#save','href'),/^data:image\/png/)
-     await p.waitForFunction(()=>new URL(document.querySelector('#tweet').href).searchParams.get('url')?.includes('?r=100-'))
+     await p.waitForSelector('#tweet[href]:not([aria-disabled])')
      const shareUrl=new URL(await p.getAttribute('#tweet','href')).searchParams.get('url')
      const shareId=new URL(shareUrl).searchParams.get('r')
      assert.match(shareId,/^100-[a-f0-9-]{36}$/)
