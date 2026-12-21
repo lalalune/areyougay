@@ -1,0 +1,50 @@
+name: Deploy areyougay.fun
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: areyougay-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.repository == 'lalalune/areyougay'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: https://areyougay.fun
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Deploy Worker and static assets
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          WRANGLER_SEND_METRICS: "false"
+        run: npx --no-install wrangler deploy --message "lalalune/areyougay@$GITHUB_SHA"
+      - name: Verify live homepage and social card
+        run: |
+          for attempt in {1..12}; do
+            if curl -fsS --max-time 10 https://areyougay.fun/ | cmp -s dist/index.html - &&
+               curl -fsS --max-time 10 https://areyougay.fun/social.jpg | cmp -s dist/social.jpg -; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "Production did not serve the files from this build."
+          exit 1

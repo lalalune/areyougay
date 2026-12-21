@@ -23,6 +23,8 @@ Open [localhost:47361](http://localhost:47361/). You can also run `npm run local
 
 ## Cloudflare
 
-Build with `npm run build` before checking the Worker bundle with `wrangler deploy --dry-run`. See [wrangler.jsonc](../wrangler.jsonc) for the custom domain, static assets, Workers AI binding and R2 bucket for shared cards. Cloudflare usage charges may apply.
+Every push to `main` runs the [production workflow](../.github/workflows/deploy.yml). It builds the site, runs the Worker and Chrome tests, deploys to [areyougay.fun](https://areyougay.fun/), and checks the live homepage and social image against the build. To retry the latest release, select `main` under **Run workflow** in [GitHub Actions](https://github.com/lalalune/areyougay/actions/workflows/deploy.yml).
 
-For an authorized release, run `wrangler deploy` with access to the areyougay.fun zone.
+The deployment step reads `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_API_TOKEN` from GitHub Actions secrets. Use a deployment token scoped to the `areyougay-fun` Worker and its domain. The [Wrangler configuration](../wrangler.jsonc) binds Workers AI, static assets and the R2 bucket for shared cards. Cloudflare usage charges may apply.
+
+To check the bundle locally, run `npm run build` followed by `npx wrangler deploy --dry-run`.
