@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {chromium} from 'playwright'
 import sharp from 'sharp'
 import worker from './worker.js'
-import {labels,samples,combine} from './src/scoring.js'
+import {labels,samples,spread,combine,stampLabel} from './src/scoring.js'
 import {model,input as ratingInput} from './src/ai.js'
 import {joke,quips,tagline,number} from './src/shared.js'
 import {metadata} from './src/metadata.js'
@@ -30,8 +30,12 @@ const env={
  }
 }
 const edge=input=>worker.fetch(typeof input==='string'?new Request(host+input):input,env)
-assert.deepEqual(samples.map(combine),[53,68,57,62])
-assert.equal(combine(mockValues),40)
+assert.deepEqual(samples.map(combine),[55,77,61,68])
+assert.equal(combine(mockValues),33)
+assert.deepEqual([0,30,50,80,100,-10,110].map(spread),[0,15,50,95,100,0,100])
+for(const [low,high,label] of [[10,29,'STRAIGHT'],[30,49,'CURIOUS'],[50,59,'BISEXUAL'],[60,79,'GAY'],[80,100,'GAY AF']]){
+ for(let n=low;n<=high;n++)assert.equal(stampLabel(n),label)
+}
 assert.equal(ratingInput('abc').images[0],'data:image/jpeg;base64,abc')
 for(const path of ['/r/9','/r/101','/r/33.5','/og/01.png','/api/oembed?url=https://example.com/','/api/oembed?url=no'])assert.equal((await edge(path)).status,404)
 for(const n of [null,...Array.from({length:91},(_,i)=>10+i)]){
@@ -65,8 +69,9 @@ try{
  p.on('request',r=>{if(!r.url().startsWith('data:'))requests.push(r.url())})
  async function assertAI(){
   if(live)return
-  assert.equal(await p.textContent('#score'),'4.0/10')
-  assert.equal(await p.textContent('#punch'),joke(40))
+  assert.equal(await p.textContent('#score'),'3.3/10')
+  assert.equal(await p.textContent('#stamp'),'CURIOUS')
+  assert.equal(await p.textContent('#punch'),joke(33))
   assert.deepEqual(await p.locator('#result button').allTextContents(),['Share result','Try again'])
  }
  await p.goto(host+'/')
@@ -80,6 +85,7 @@ try{
    await p.click('[data-index="'+i+'"]')
    const score=combine(samples[i])
    assert.equal(await p.textContent('#score'),number(score)+'/10')
+   assert.equal(await p.textContent('#stamp'),stampLabel(score))
    assert.equal(await p.textContent('#punch'),joke(score))
    assert.deepEqual(await p.locator('#result button').allTextContents(),['Share result','Try again'])
    if(!i&&!live){
@@ -122,7 +128,7 @@ try{
   await p.click('#shareScore')
   await p.waitForFunction(()=>document.querySelector('#tweet')?.getAttribute('href'))
   assert.ok(!(await p.getAttribute('#tweet','href')).includes('Trans'))
-  assert.match(new URL(new URL(await p.getAttribute('#tweet','href')).searchParams.get('url')).searchParams.get('r'),/^40-[a-f0-9-]{36}$/)
+  assert.match(new URL(new URL(await p.getAttribute('#tweet','href')).searchParams.get('url')).searchParams.get('r'),/^33-[a-f0-9-]{36}$/)
   await p.keyboard.press('Escape')
  }
  await p.click('#again')
@@ -168,6 +174,7 @@ try{
  assert.ok(requests.every(url=>url.startsWith(host+'/')))
  await p.goto(host+'/r/87')
  assert.equal(await p.textContent('#score'),'8.7/10')
+ assert.equal(await p.textContent('#stamp'),'GAY AF')
  assert.equal(await p.locator('meta[property="og:image"]').getAttribute('content'),host+'/media/87/card.jpg')
  assert.ok(await p.isHidden('#portrait'))
  await p.click('#again')

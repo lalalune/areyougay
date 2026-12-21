@@ -37,6 +37,9 @@ overlay.onclick=e=>{
 function renderScore() {
   $('#score').innerHTML=`${number(score)}<small>/10</small>`
   $('#score').setAttribute('aria-label',`Gay meter ${number(score)} out of ten`)
+  const stamp=$('#stamp')
+  stamp.dataset.label=stampLabel(score)
+  stamp.querySelector('span').textContent=stamp.dataset.label
   $('#reading').innerHTML=meter(score)
   $('#reading').style.setProperty('--start',`${-(score-10)*164/90}deg`)
   $('#punch').textContent=joke(score)

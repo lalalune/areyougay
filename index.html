@@ -104,7 +104,25 @@ button.polaroid:hover{transform:rotate(var(--angle)) scale(1.07);z-index:2}
 .verdict{position:relative;width:min(470px,46vw)}
 #score{font:400 min(11vw,14vh,148px)/1.15 Anton;color:var(--pink);-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:5px 5px var(--ink);transform:rotate(-4deg) skewX(-6deg)}
 #score small{font-size:.48em;color:var(--ink);text-shadow:none;-webkit-text-stroke:0}
-#reading{width:min(90%,42vh);margin:3vh auto 2vh}
+#stamp{
+ width:max-content;margin:.45em auto 0;border:.09em solid;border-radius:.17em;
+ font:400 min(3.9vw,5vh,48px)/1 Anton;letter-spacing:.055em;
+ transform:rotate(5deg);filter:url(#wornInk);animation:stamp .23s .55s backwards
+}
+#stamp span{display:flex;align-items:center;gap:.3em;padding:.24em .37em;outline:.035em solid;outline-offset:-.09em}
+#stamp span::before,#stamp span::after{content:'';width:.56em;height:.56em;background:currentColor;clip-path:polygon(50% 0,62% 35%,100% 38%,70% 61%,81% 100%,50% 78%,19% 100%,30% 61%,0 38%,38% 35%)}
+#stamp[data-label="STRAIGHT"]{color:#008348}
+#stamp[data-label="CURIOUS"]{color:#d51e27}
+#stamp[data-label="BISEXUAL"]{color:#195be5}
+#stamp[data-label="GAY"]{color:#ec147d}
+/* Screen the rainbow onto the black ink, then let the paper show through the white. */
+#stamp[data-label="GAY AF"]{position:relative;color:black;background:white;mix-blend-mode:multiply}
+#stamp[data-label="GAY AF"]::after{
+ content:'';position:absolute;inset:-.09em;border-radius:inherit;mix-blend-mode:screen;
+ background:linear-gradient(105deg,#e31432 13%,#fa6000 28%,#e7a300 39%,#00a151 51%,#1165ef 65%,#8629e7 81%,#e31487)
+}
+@keyframes stamp{from{opacity:0;transform:rotate(9deg) scale(1.6)}70%{opacity:1;transform:rotate(5deg) scale(.95)}}
+#reading{width:min(90%,42vh);margin:2.5vh auto 2vh}
 #punch{font-size:clamp(21px,2.05vw,32px);letter-spacing:-.05em;line-height:1.12;text-wrap:balance}
 .under{text-decoration:underline;text-underline-offset:4px;min-height:44px}
 #result .btn{width:clamp(180px,18vw,243px);height:clamp(56px,5vw,68px);font-size:clamp(17px,1.6vw,21px)}
@@ -154,8 +172,10 @@ h1 span{font-size:26cqw;letter-spacing:-.8cqw;text-shadow:.95cqw 1.25cqw var(--i
 #sampleCaption{font-size:clamp(12px,3.6vw,17px);min-height:44px}
 #portrait:has(#sampleCaption[hidden]){padding-bottom:3%}
 .bling{top:-2%;right:0;width:10%}
-.verdict{width:100%}#score{font-size:min(22vw,110px);padding:5vw 0;max-height:170px}
-#portrait:not([hidden])+.verdict #score{margin-left:40%;font-size:min(19vw,86px);padding:9% 0 14%}
+.verdict{width:100%}#score{font-size:min(22vw,110px)}
+#portrait:not([hidden])+.verdict .rating{margin-left:40%;padding-top:6%}
+#portrait:not([hidden])+.verdict #score{font-size:min(19vw,86px)}
+#stamp{font-size:min(6.6vw,32px)}
 #reading{width:74%;margin:28px auto 20px}
 #result .btn{font-size:clamp(14px,4vw,18px)}
 #punch{padding:0 14px}
@@ -170,6 +190,11 @@ dialog{padding:28px 16px 22px}dialog h2{font-size:30px}dialog .btn{font-size:15p
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
 <defs>
+<filter id="wornInk">
+  <feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3"/>
+  <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 9 -2.48"/>
+  <feComposite in="SourceGraphic" operator="in"/>
+</filter>
 <symbol id="camera" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l1.7-2.5h6.6L17 6h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
 <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
 <symbol id="share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/></symbol>
@@ -223,7 +248,10 @@ dialog{padding:28px 16px 22px}dialog h2{font-size:30px}dialog .btn{font-size:15p
 <div id="portrait" class="polaroid"><img id="selfie" alt="Your photo"><span id="sampleCaption" hidden>Sample</span></div>
 <div class="verdict">
 <svg class="bling" aria-hidden="true" viewBox="0 0 108 124"></svg>
-<h2 tabindex="-1" id="score"></h2>
+<div class="rating">
+<h2 tabindex="-1" id="score" aria-describedby="stamp"></h2>
+<div id="stamp"><span></span></div>
+</div>
 <div id="reading"></div>
 <p id="punch"></p>
 </div>
@@ -324,8 +352,23 @@ const samples = [
   [51,27,45,32,53,35,37],
   [33,62,61,50,58,32,42]
 ]
+// Spread scores around 5, with tapered ends that stay within 0 and 10.
+function spread(score) {
+  const value=Math.max(0,Math.min(100,score))
+  const anchors=value<=30?[0,30,0,15]:value<=50?[30,50,15,50]:value<=80?[50,80,50,95]:[80,100,95,100]
+  const [from,to,low,high]=anchors
+  return Math.round(low+(value-from)*(high-low)/(to-from))
+}
 function combine(stats) {
-  return Math.round((stats[2]+stats[4]+110-stats[6])/3)
+  return spread(Math.round((stats[2]+stats[4]+110-stats[6])/3))
+}
+// Ratings are stored in tenths. Each cutoff starts the next stamp.
+function stampLabel(score) {
+  if(score<30)return 'STRAIGHT'
+  if(score<50)return 'CURIOUS'
+  if(score<60)return 'BISEXUAL'
+  if(score<80)return 'GAY'
+  return 'GAY AF'
 }
 
 
@@ -368,6 +411,9 @@ overlay.onclick=e=>{
 function renderScore() {
   $('#score').innerHTML=`${number(score)}<small>/10</small>`
   $('#score').setAttribute('aria-label',`Gay meter ${number(score)} out of ten`)
+  const stamp=$('#stamp')
+  stamp.dataset.label=stampLabel(score)
+  stamp.querySelector('span').textContent=stamp.dataset.label
   $('#reading').innerHTML=meter(score)
   $('#reading').style.setProperty('--start',`${-(score-10)*164/90}deg`)
   $('#punch').textContent=joke(score)
