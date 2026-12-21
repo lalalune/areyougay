@@ -58,6 +58,18 @@ for(const n of [null,...Array.from({length:91},(_,i)=>10+i)]){
  assert.equal(image.height,630)
 }
 console.log('Verified 92 pages, social cards, oEmbed and AI score mapping.')
+async function assertFullCard(bytes){
+ const {data,info}=await sharp(bytes).ensureAlpha().raw().toBuffer({resolveWithObject:true})
+ assert.deepEqual([info.width,info.height],[1200,630])
+ // A phone-sized drawing on a transparent canvas still encodes as a
+ // 1200 × 630 JPEG, with everything outside the drawing filled black.
+ for(const [x,y,color] of [[1180,500,[255,250,236]],[1180,614,[21,18,15]]]){
+  const offset=4*(y*info.width+x)
+  const pixel=data.subarray(offset,offset+4)
+  assert.ok(pixel[3]===255&&color.every((c,i)=>Math.abs(c-pixel[i])<=12),
+   `Card missing at ${x},${y}: got ${[...pixel]}`)
+ }
+}
 const browser=await chromium.launch({channel:'chrome',args:['--use-fake-device-for-media-stream','--use-fake-ui-for-media-stream']})
 try{
  const live=process.env.LIVE==='1'
@@ -96,9 +108,19 @@ try{
    assert.equal(await p.textContent('#punch'),joke(score))
    assert.deepEqual(await p.locator('#result button').allTextContents(),['Share result','Try again'])
    if(!i&&!live){
+    if(width===390)await p.evaluate(()=>{
+     // Simulate an SVG decoded at phone preview size with its full viewBox.
+     const original=window.card
+     window.card=(...args)=>{
+      window.card=original
+      return original(...args).replace('width="1200" height="630"','width="320" height="168"')
+     }
+    })
     await p.click('#shareScore')
     await p.waitForSelector('#save')
-    assert.match(await p.getAttribute('#save','href'),/^data:image\/png/)
+    const png=await p.getAttribute('#save','href')
+    assert.match(png,/^data:image\/png/)
+    await assertFullCard(Buffer.from(png.split(',')[1],'base64'))
     await p.waitForSelector('#tweet[href]:not([aria-disabled])')
     const shareUrl=new URL(await p.getAttribute('#tweet','href')).searchParams.get('url')
     const shareId=new URL(shareUrl).searchParams.get('r')
@@ -107,9 +129,9 @@ try{
     const sharedCard=await edge('/media/'+shareId+'/card.jpg')
     assert.equal(sharedCard.status,200)
     assert.equal(sharedCard.headers.get('content-type'),'image/jpeg')
-    const image=await sharp(Buffer.from(await sharedCard.arrayBuffer())).metadata()
-    assert.equal(image.width,1200)
-    assert.equal(image.height,630)
+    await assertFullCard(Buffer.from(await sharedCard.arrayBuffer()))
+    const embed=await (await edge('/api/oembed?url='+encodeURIComponent(shareUrl))).json()
+    assert.equal(embed.url,host+'/media/'+shareId+'/card.jpg')
     assert.equal(new URL(await p.getAttribute('#tweet','href')).searchParams.get('text'),`${number(score)}/10. ${joke(score)}\n\nAre you gay?`)
     await p.keyboard.press('Escape')
    }
@@ -132,8 +154,26 @@ try{
  await p.waitForSelector('#result')
  await assertAI()
  if(!live){
+  // An incomplete draw must never produce a publishable link. Retry should
+  // render again, without sending a second rating request.
+  const before=media.size
+  const calls=scoringCalls
+  await p.evaluate(()=>{
+   const proto=CanvasRenderingContext2D.prototype,draw=proto.drawImage
+   proto.drawImage=function(image){
+    proto.drawImage=draw
+    draw.call(this,image,0,0,320,168)
+   }
+  })
   await p.click('#shareScore')
+  await p.waitForSelector('#retryShare')
+  assert.equal(media.size,before)
+  assert.equal(await p.getAttribute('#tweet','href'),null)
+  assert.ok(await p.isHidden('#save'))
+  await p.click('#retryShare')
   await p.waitForFunction(()=>document.querySelector('#tweet')?.getAttribute('href'))
+  assert.equal(media.size,before+1)
+  assert.equal(scoringCalls,calls)
   assert.ok(!(await p.getAttribute('#tweet','href')).includes('Trans'))
   assert.match(new URL(new URL(await p.getAttribute('#tweet','href')).searchParams.get('url')).searchParams.get('r'),/^40-[a-f0-9-]{36}$/)
   await p.keyboard.press('Escape')

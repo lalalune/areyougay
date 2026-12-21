@@ -43,7 +43,6 @@ function share(n) {
   }else{
     setUrl(url)
     copy.focus({preventScroll:true})
-    if(photo)status.textContent='The X link shares the score. Save the image to include your selfie and meter.'
   }
   async function publish(){
     if(!jpeg||id!==loadId)return
@@ -62,27 +61,44 @@ function share(n) {
     }catch(error){
       if(id!==loadId)return
       status.textContent=error.message||'Couldn’t publish the card. Try again.'
+      retry.textContent='Retry publishing'
       retry.hidden=false
       retry.focus({preventScroll:true})
     }
   }
-  retry.onclick=publish
   const preview=$('#preview'),save=$('#save')
-  preview.onload=async()=>{
-    if(id!==loadId)return
-    const canvas=document.createElement('canvas')
-    canvas.width=1200;canvas.height=630
-    canvas.getContext('2d').drawImage(preview,0,0)
-    save.href=canvas.toDataURL('image/png')
-    save.hidden=false
-    if(publishPhoto){
-      jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92))
-      if(!jpeg){status.textContent='Couldn’t prepare the card. Try again.';retry.hidden=false;return}
-      await publish()
+  async function renderCard(){
+    retry.hidden=true
+    status.textContent='Preparing your card…'
+    try{
+      // Keep the responsive dialog out of the SVG's rasterization. The preview,
+      // saved PNG and published JPEG should all come from the same bitmap.
+      const canvas=document.createElement('canvas')
+      canvas.width=1200;canvas.height=630
+      const artwork=new Image(canvas.width,canvas.height)
+      artwork.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card(n,$('style').textContent.split(':root')[0],photo))
+      await artwork.decode()
+      if(id!==loadId)return
+      const ctx=canvas.getContext('2d')
+      ctx.drawImage(artwork,0,0,canvas.width,canvas.height)
+      // An undrawn transparent margin turns black when encoded as JPEG.
+      if(ctx.getImageData(canvas.width-1,canvas.height-1,1,1).data[3]!==255)throw Error('Incomplete card')
+      preview.src=save.href=canvas.toDataURL('image/png')
+      save.hidden=false
+      if(publishPhoto){
+        jpeg=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.92))
+        if(!jpeg)throw Error('JPEG encoding failed')
+        await publish()
+      }else status.textContent=photo?'The X link shares the score. Save the image to include your selfie and meter.':''
+    }catch{
+      if(id!==loadId)return
+      status.textContent='Couldn’t prepare the card. Try again.'
+      retry.textContent='Retry preview'
+      retry.hidden=false
     }
   }
-  preview.onerror=()=>{if(id===loadId)status.textContent='Couldn’t prepare the card. Close and try again.'}
-  preview.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(card(n,$('style').textContent.split(':root')[0],photo))
+  retry.onclick=()=>jpeg?publish():renderCard()
+  renderCard()
 }
 $('#shareScore').onclick=()=>share(score)
 $('#shareSite').onclick=()=>share(null)
