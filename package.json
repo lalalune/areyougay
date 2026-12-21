@@ -1,6 +1,7 @@
 {
   "name": "areyougay-fun",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "scripts": {
     "build": "node package-site.js",
