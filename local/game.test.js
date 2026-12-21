@@ -11,6 +11,7 @@ try{
  const tab=await browser.newPage({reducedMotion:'reduce'})
  const errors=[],scores=[]
  tab.on('pageerror',e=>errors.push(e.message))
+ await tab.route(origin+'/api/share',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({id:'40-12345678-1234-4234-8234-123456789012'})}))
  await tab.route(origin+'/api/score',async route=>{
   scores.push((await route.request().postDataBuffer()).length)
   await route.fulfill({contentType:'application/json',body:JSON.stringify({values:values,overall:40})})
@@ -39,7 +40,8 @@ try{
  assert.deepEqual(await tab.locator('.stats input').evaluateAll(list=>list.map(el=>el.valueAsNumber)),values)
  await tab.keyboard.press('Escape')
  await tab.click('#shareScore')
- assert.equal(new URL(await tab.getAttribute('#tweet','href')).searchParams.get('url'),origin+'/?r=40')
+ await tab.waitForFunction(()=>document.querySelector('#tweet')?.getAttribute('href'))
+ assert.match(new URL(new URL(await tab.getAttribute('#tweet','href')).searchParams.get('url')).searchParams.get('r'),/^40-[a-f0-9-]{36}$/)
  await tab.keyboard.press('Escape')
  await tab.click('#again')
  await tab.setInputFiles('#file','assets/sample-3.webp')
