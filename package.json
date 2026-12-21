@@ -1,0 +1,22 @@
+{
+  "name": "areyougay-fun",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node package-site.js",
+    "start": "node --env-file-if-exists=local/.env serve.js",
+    "dev": "node --env-file-if-exists=local/.env serve.js",
+    "test": "node test.js",
+    "local": "node local/game.js",
+    "test:local": "node local/game.test.js",
+    "studio": "node --env-file-if-exists=local/.env local/server.js",
+    "test:studio": "node local/test.js"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "sharp": "^0.35.6"
+  },
+  "devDependencies": {
+    "playwright": "^1.56.1"
+  }
+}

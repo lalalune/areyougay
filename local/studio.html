@@ -1,0 +1,23 @@
+<section id="studio" hidden>
+  <div id="sheet" tabindex="-1">
+    <div class="shot" id="one"></div>
+    <div class="shot" id="two" hidden></div>
+    <div id="breakdown">
+      <h2>AI gayness scores</h2>
+      <div id="rows"></div>
+      <p id="key">Gay + queer + reversed straight, averaged.</p>
+    </div>
+  </div>
+  <div class="actions"><button class="btn primary" id="compare">Compare a take</button><button class="btn" id="save">Save card</button></div>
+  <div class="extras"><button id="reset" class="under">Start over</button><button class="under" id="evidence">Export data</button></div>
+</section>
+</main>
+<input type="file" id="file" accept="image/jpeg,image/png,image/webp" hidden>
+<dialog id="overlay" aria-labelledby="dialogTitle">
+<button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+<h2 id="dialogTitle"></h2><div id="content"></div>
+</dialog>
+<div id="notice" role="status"></div>
+<template id="stars"><svg viewBox="0 0 108 124">%%stars%%</svg></template>
+<script src="/studio.js" data-samples='%%samples%%' defer></script>
+</body></html>

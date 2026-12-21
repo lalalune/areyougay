@@ -1,0 +1,68 @@
+#headline{font-size:10cqw}
+#headline span{font-size:11.8cqw}
+#headline .rays{left:-7cqw}
+#headline .sparks{right:-6cqw}
+#studio{max-width:1080px;margin:3vh auto 0;text-align:center;padding:0 24px 28px}
+#sheet{display:grid;align-items:center;gap:45px;grid-template-columns:1.25fr 1fr;margin:0 auto 42px;max-width:900px}
+.shot h2{font:400 82px/1.12 Anton;color:var(--pink);-webkit-text-stroke:4px var(--ink);paint-order:stroke fill;text-shadow:4px 4px var(--ink);transform:rotate(-4deg) skewX(-6deg)}
+.shot small{color:var(--ink);font-size:.45em;text-shadow:none;-webkit-text-stroke:0}
+.shot .mini{width:68%;margin:12px auto 0}
+.shot .mini svg{width:100%;display:block;overflow:visible}
+.shot p{font-size:22px;letter-spacing:-.04em;padding:12px 0 6px;text-wrap:balance;line-height:1.1}
+.shot .polaroid{position:relative;width:47%;--angle:-7deg;padding:9px 9px 1px;box-shadow:4px 4px;border-width:2px;flex:none}
+.shot .polaroid img{object-fit:contain;background:#eee7dd;border-width:1px}
+.shot .polaroid span{font-size:23px}
+.shot .top{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+.shot .badge{display:block;font-size:13px;color:#766d5f;padding:4px}
+#breakdown{background:#fffdf7;padding:23px 27px 20px;border:3px solid;border-radius:22px;box-shadow:5px 5px;min-width:0}
+#breakdown h2{font:400 40px/1.2 Anton;text-transform:uppercase;transform:rotate(-3deg);margin-bottom:15px}
+.line{display:grid;grid-template-columns:84px 1fr 34px;align-items:center;gap:8px;text-align:left;height:36px}
+.line b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+.track{border:2px solid;height:14px;border-radius:20px;overflow:hidden}
+.track i{display:block;height:100%}
+#key{margin-top:12px;font-size:13px;color:#62584c}
+#studio .actions{margin:auto}
+.extras{display:flex;justify-content:center;gap:25px;margin-top:13px}
+#sheet.pair{max-width:1080px;grid-template-columns:1fr 1fr 1.1fr;gap:25px}
+.pair .shot h2{font-size:clamp(43px,5vw,65px)}
+.pair .shot .polaroid span{font-size:19px}
+.pair .line{grid-template-columns:1fr repeat(3,43px);gap:4px;height:32px}
+.pair .shot .mini{width:85%}
+.pair #breakdown{padding:18px}
+.pair .line b:last-child{color:#af185d}
+#overlay img{height:min(40vh,300px);max-width:100%;border:2px solid;object-fit:contain;background:#f8eddd}
+dialog .hinttext{font-size:15px}
+dialog .srcbtn{margin-top:6px}
+dialog .under{padding:0 10px}
+#notice{font-size:15px}
+@media(max-width:940px){
+  #sheet.pair{grid-template-columns:1fr 1fr;max-width:650px}
+  .pair #breakdown{grid-column:1/-1}
+  .pair .line{grid-template-columns:1fr repeat(3,18%)}
+  .shot h2{font-size:60px}
+}
+@media(max-width:760px){
+  #headline{font-size:18cqw}
+  #headline span{font-size:22cqw}
+  #headline .rays{left:-10cqw}
+  #headline .sparks{right:-12cqw}
+  #sheet{display:block;max-width:440px;margin-bottom:25px}
+  #studio{margin:14px auto 0;padding:0 13px 20px}
+  .shot{margin-bottom:16px}
+  .shot .polaroid{padding:6px 6px 0}
+  .shot .polaroid span{font-size:17px}
+  .shot .top{max-width:315px;margin:auto auto 12px;gap:10px}
+  .shot .mini{max-width:210px}
+  #breakdown{padding:14px 18px}
+  #breakdown h2{font-size:28px}
+  .line{height:27px;font-size:14px}
+  #sheet.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .pair .shot .top{display:block}
+  .pair .shot .polaroid{width:78%;margin:0 auto 9px}
+  .pair .shot p{font-size:16px}
+  .pair .shot .badge{font-size:11px}
+  .pair .shot .mini{width:95%}
+  .pair .shot h2{font-size:45px}
+  .pair .line{height:25px}
+  #studio .btn{font-size:clamp(14px,4vw,18px)}
+}

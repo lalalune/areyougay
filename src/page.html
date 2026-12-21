@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fffaec">
+<meta name="referrer" content="no-referrer">
+<!--meta-->
+<link rel="icon" href="data:image/svg+xml,%%icon%%">
+<style>%%css%%</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M2 8a2 2 0 0 1 2-2h3l1.7-2.5h6.6L17 6h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V3m-5 5 5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><circle cx="5" cy="12" r="3"/><circle cx="19" cy="5" r="3"/><circle cx="19" cy="19" r="3"/><path d="m8 11 8-5M8 13l8 5"/></symbol>
+<symbol id="retry" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 1 7M3 3v7h7"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+<symbol id="link" viewBox="0 0 24 24"><path d="m10 13 4-4M8 10 5 13a5 5 0 0 0 7 7l3-3m1-3 3-3a5 5 0 0 0-7-7L9 7"/></symbol>
+<symbol id="x" viewBox="0 0 24 24"><path d="M3 3h5l13 18h-5zM3 21l7-8m4-3 7-7"/></symbol>
+</defs></svg>
+<header>
+<button class="logo" aria-label="areyougay.fun home">%%logo%%<span>areyougay<b>.fun</b></span></button>
+<nav><button id="shareSite" aria-label="Share game"><svg><use href="#share"/></svg></button></nav>
+</header>
+<main>
+<section id="home" aria-labelledby="headline">
+<div class="poster">
+<div class="game">
+<h1 id="headline" tabindex="-1">ARE YOU <span>GAY?</span>
+<svg class="rays" viewBox="0 0 80 80" aria-hidden="true"><path d="M73 59 8 45Q-4 49 5 57ZM77 48 27 8Q12 6 21 21ZM77 35 65 4Q58 -4 54 6Z"/></svg>
+<svg class="sparks" viewBox="0 0 108 124" aria-hidden="true"></svg>
+</h1>
+<div id="dial"></div>
+<div class="actions">
+<button class="btn primary" id="snap"><svg><use href="#camera"/></svg>Take a selfie</button>
+<button class="btn" id="uploadBtn"><svg><use href="#upload"/></svg>Upload photo</button>
+</div>
+</div>
+<div class="examples" role="group" aria-label="Play a sample">
+<button class="polaroid a" data-index="0"><img alt="Smiling under palm trees" src="%%sample0%%"><span></span>
+<svg class="smiley sticker" viewBox="0 0 112 112" aria-hidden="true">
+<circle cx="56" cy="56" r="53" fill="white"/><circle cx="56" cy="56" r="47" fill="#ffe431" stroke="#15120f" stroke-width="4"/>
+<g fill="#15120f"><ellipse cx="40" cy="43" rx="5" ry="13"/><path d="M61 44Q72 30 82 44M25 60Q51 104 86 61" stroke="#15120f" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M24 64 30 56M82 57l8 7" stroke="#15120f" stroke-width="4" stroke-linecap="round"/></g></svg>
+</button>
+<button class="polaroid b" data-index="1"><img alt="Blowing a kiss in pink sunglasses" src="%%sample1%%"><span></span></button>
+<button class="polaroid c" data-index="2"><img alt="Winking in the sun" src="%%sample2%%"><span></span></button>
+<button class="polaroid d" data-index="3"><img alt="Laughing in an orange shirt" src="%%sample3%%"><span></span>
+<svg class="sticker heart" viewBox="0 0 118 110" aria-hidden="true">
+<path id="heart" d="M59 97C46 88 9 67 9 37 9 9 41 0 59 26 78 0 109 9 109 37 109 66 75 88 59 97Z" stroke="white" stroke-width="15" stroke-linejoin="round"/>
+<path d="M59 97C46 88 9 67 9 37 9 9 41 0 59 26 78 0 109 9 109 37 109 66 75 88 59 97Z" fill="#ff4496" stroke="#15120f" stroke-width="5"/><path d="M22 38Q23 24 36 23" stroke="white" stroke-width="7" fill="none" stroke-linecap="round"/></svg>
+</button>
+<div class="hint">Try one!<svg viewBox="0 0 105 65" aria-hidden="true"><path d="M103 48C51 77 27 49 27 29S57 7 48 25Q40 42 4 25L20 21M4 25 16 41" stroke="currentColor" stroke-width="3.8" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+</div>
+<svg class="decor left" viewBox="0 0 108 124" aria-hidden="true"></svg>
+<svg class="decor right" viewBox="0 0 108 124" aria-hidden="true"></svg>
+</div>
+</section>
+<section id="result" hidden>
+<div class="result-body">
+<div id="portrait" class="polaroid"><img id="selfie" alt="Your photo"><span id="sampleCaption" hidden>Sample</span></div>
+<div class="verdict">
+<svg class="bling" aria-hidden="true" viewBox="0 0 108 124"></svg>
+<h2 tabindex="-1" id="score"></h2>
+<div id="reading"></div>
+<p id="punch"></p>
+<button class="under" id="statsBtn">See all 7 scores</button>
+</div>
+</div>
+<div class="actions">
+<button class="btn primary" id="shareScore"><svg><use href="#share"/></svg>Share result</button>
+<button class="btn" id="again"><svg><use href="#retry"/></svg>Try again</button>
+</div>
+</section>
+</main>
+<input type="file" accept="image/jpeg,image/png,image/webp" id="file" hidden>
+<dialog id="overlay" aria-labelledby="dialogTitle">
+<button id="dismiss" aria-label="Close"><svg><use href="#close"/></svg></button>
+<h2 id="dialogTitle"></h2>
+<div id="content"></div>
+</dialog>
+<div id="notice" role="status"></div>
+<script>%%script%%</script>
+</body>
+</html>

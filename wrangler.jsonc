@@ -1,0 +1,11 @@
+{
+  "name":"areyougay-fun",
+  "main":"worker.js",
+  "compatibility_date":"2026-06-01",
+  "workers_dev":false,
+  "preview_urls":false,
+  "routes":[{"pattern":"areyougay.fun","custom_domain":true}],
+  "assets":{"directory":"./dist","binding":"ASSETS","html_handling":"none","run_worker_first":true},
+  "ai":{"binding":"AI"},
+  "r2_buckets":[{"binding":"MEDIA","bucket_name":"areyougay-share-cards"}]
+}
