@@ -77,7 +77,6 @@ button.polaroid:hover{transform:rotate(var(--angle)) scale(1.07);z-index:2}
 #reading{width:min(90%,42vh);margin:3vh auto 2vh}
 #punch{font-size:clamp(21px,2.05vw,32px);letter-spacing:-.05em;line-height:1.12;text-wrap:balance}
 .under{text-decoration:underline;text-underline-offset:4px;min-height:44px}
-#statsBtn{margin-top:6px}
 #result .btn{width:clamp(180px,18vw,243px);height:clamp(56px,5vw,68px);font-size:clamp(17px,1.6vw,21px)}
 dialog{padding:36px 28px 26px;width:min(460px,92vw);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 7px var(--ink);background:var(--paper);color:inherit;text-align:center;max-height:92dvh}
 dialog::backdrop{background:#19121b85;backdrop-filter:blur(4px)}
@@ -91,9 +90,6 @@ dialog:has(#preview){width:min(620px,92vw)}
 #preview{width:100%;border:2px solid;border-radius:10px;display:block}
 #notice{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);text-align:center;border-radius:15px;padding:13px 20px;background:var(--ink);color:white;z-index:4;pointer-events:none;width:max-content;max-width:90%}
 #notice:empty{display:none}
-.stats label{display:grid;grid-template-columns:108px 1fr 35px;align-items:center;gap:4px;height:44px;text-align:left}
-.stats output{text-align:right}
-.stats input{width:100%;accent-color:#d41c6c;cursor:grab;margin:0;height:35px}
 dialog .fine{margin:13px 0 0;font-size:14px}
 @container (max-width:990px) and (min-width:600px){
  .a{left:5%}.b{right:5%}.c{left:6%}.d{right:6%}.hint{left:14%;top:99%}.decor{display:none}
@@ -135,7 +131,7 @@ h1 span{font-size:26cqw;letter-spacing:-.8cqw;text-shadow:.95cqw 1.25cqw var(--i
 #punch{padding:0 14px}
 dialog{padding:28px 16px 22px}dialog h2{font-size:30px}dialog .btn{font-size:15px}
 }
-@media(max-width:375px){.logo{font-size:20px}.logo svg{width:27px}nav{gap:8px}.stats label{font-size:14px;grid-template-columns:94px 1fr 32px}}
+@media(max-width:375px){.logo{font-size:20px}.logo svg{width:27px}nav{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
 #shareLink{display:block;width:100%;margin-top:16px;border:2px solid;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fffef8;color:var(--ink);text-align:center}
 #nativeShare{margin-top:6px}

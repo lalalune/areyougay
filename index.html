@@ -107,7 +107,6 @@ button.polaroid:hover{transform:rotate(var(--angle)) scale(1.07);z-index:2}
 #reading{width:min(90%,42vh);margin:3vh auto 2vh}
 #punch{font-size:clamp(21px,2.05vw,32px);letter-spacing:-.05em;line-height:1.12;text-wrap:balance}
 .under{text-decoration:underline;text-underline-offset:4px;min-height:44px}
-#statsBtn{margin-top:6px}
 #result .btn{width:clamp(180px,18vw,243px);height:clamp(56px,5vw,68px);font-size:clamp(17px,1.6vw,21px)}
 dialog{padding:36px 28px 26px;width:min(460px,92vw);border:3px solid var(--ink);border-radius:22px;box-shadow:6px 7px var(--ink);background:var(--paper);color:inherit;text-align:center;max-height:92dvh}
 dialog::backdrop{background:#19121b85;backdrop-filter:blur(4px)}
@@ -121,9 +120,6 @@ dialog:has(#preview){width:min(620px,92vw)}
 #preview{width:100%;border:2px solid;border-radius:10px;display:block}
 #notice{position:fixed;left:50%;bottom:25px;transform:translateX(-50%);text-align:center;border-radius:15px;padding:13px 20px;background:var(--ink);color:white;z-index:4;pointer-events:none;width:max-content;max-width:90%}
 #notice:empty{display:none}
-.stats label{display:grid;grid-template-columns:108px 1fr 35px;align-items:center;gap:4px;height:44px;text-align:left}
-.stats output{text-align:right}
-.stats input{width:100%;accent-color:#d41c6c;cursor:grab;margin:0;height:35px}
 dialog .fine{margin:13px 0 0;font-size:14px}
 @container (max-width:990px) and (min-width:600px){
  .a{left:5%}.b{right:5%}.c{left:6%}.d{right:6%}.hint{left:14%;top:99%}.decor{display:none}
@@ -165,7 +161,7 @@ h1 span{font-size:26cqw;letter-spacing:-.8cqw;text-shadow:.95cqw 1.25cqw var(--i
 #punch{padding:0 14px}
 dialog{padding:28px 16px 22px}dialog h2{font-size:30px}dialog .btn{font-size:15px}
 }
-@media(max-width:375px){.logo{font-size:20px}.logo svg{width:27px}nav{gap:8px}.stats label{font-size:14px;grid-template-columns:94px 1fr 32px}}
+@media(max-width:375px){.logo{font-size:20px}.logo svg{width:27px}nav{gap:8px}}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
 #shareLink{display:block;width:100%;margin-top:16px;border:2px solid;border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:#fffef8;color:var(--ink);text-align:center}
 #nativeShare{margin-top:6px}
@@ -230,7 +226,6 @@ dialog{padding:28px 16px 22px}dialog h2{font-size:30px}dialog .btn{font-size:15p
 <h2 tabindex="-1" id="score"></h2>
 <div id="reading"></div>
 <p id="punch"></p>
-<button class="under" id="statsBtn">See all 7 scores</button>
 </div>
 </div>
 <div class="actions">
@@ -336,7 +331,7 @@ function combine(stats) {
 
 const $ = selector => document.querySelector(selector)
 const overlay = $('#overlay'), content = $('#content'), file = $('#file')
-let stats, score, stream, timer, ratingController, cameraId=0, loadId=0
+let score, stream, timer, ratingController, cameraId=0, loadId=0
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`
 function message(text) {
   clearTimeout(timer)
@@ -380,7 +375,6 @@ function renderScore() {
 function reveal(values, photo, sample=false, shared=null) {
   ++loadId
   closeModal()
-  stats=values
   score=shared??combine(values)
   $('#portrait').hidden=!photo
   if(photo) {
@@ -388,7 +382,6 @@ function reveal(values, photo, sample=false, shared=null) {
     $('#selfie').alt=sample?'Sample selfie':'Your selfie'
     $('#sampleCaption').hidden=!sample
   }
-  $('#statsBtn').hidden=!values
   $('#again').innerHTML=icon('retry')+(values?'Try again':'Play now')
   $('#home').hidden=true
   $('#result').hidden=false
@@ -402,7 +395,6 @@ function home() {
   if(location.protocol==='file:') {
     if(location.hash) history.replaceState(null,'',location.pathname)
   } else history.replaceState(null,'','/')
-  stats=null
   score=null
   $('#selfie').removeAttribute('src')
   $('#result').hidden=true
@@ -411,23 +403,6 @@ function home() {
   window.scrollTo(0,0)
 }
 $('.logo').onclick=$('#again').onclick=home
-$('#statsBtn').onclick=()=>{
-  const draft=stats.slice()
-  dialog('Rig the meter',`<div class="stats">${labels.map((l,i)=>`<label>${l}<input type="range" min="10" max="100" value="${stats[i]}" aria-label="${l}"><output></output></label>`).join('')}</div>
-  <p class="fine">Gay + queer + reversed straight, averaged.</p>
-  <button class="btn primary" id="apply"></button>`)
-  const apply=$('#apply')
-  content.querySelectorAll('input').forEach((input,i)=>{
-    input.oninput=()=>{
-      draft[i]=Number(input.value)
-      input.nextElementSibling.value=number(draft[i])
-      input.setAttribute('aria-valuetext',number(draft[i])+' out of 10')
-      apply.textContent='Set to '+number(combine(draft))+' / 10'
-    }
-    input.oninput()
-  })
-  apply.onclick=()=>{stats=draft;score=combine(stats);closeModal();renderScore();$('#score').focus({preventScroll:true})}
-}
 $('#dial').innerHTML=meter(null,true)
 $('.sparks').innerHTML=star(37,48,42,'#ffdd30',9)+star(79,93,24,'#ffdd30',9)
 $('.bling').innerHTML=$('.sparks').innerHTML
@@ -439,7 +414,7 @@ for (const el of document.querySelectorAll('button.polaroid')) {
   el.querySelector('span').innerHTML=value+'<small>/10</small>'
   el.setAttribute('aria-label','Try sample '+(index+1)+', '+value+' out of ten')
   const sample=el.querySelector('img')
-  el.onclick=()=>reveal(samples[index].slice(),sample.src,true)
+  el.onclick=()=>reveal(samples[index],sample.src,true)
 }
 function frame(source,w,h,mirror=false) {
   const scale=Math.min(1,1280/Math.max(w,h))
@@ -460,7 +435,7 @@ async function analyze(photo) {
     $('#gotIt').onclick=closeModal
     return
   }
-  dialog('Reading your vibe…','<p>Clef 2 is rating all seven scores.</p><p class="fine">The photo is used for this AI rating, not saved by the game.</p>')
+  dialog('Processing…','<p class="fine">The photo is used for this AI rating, not saved by the game.</p>')
   const id=loadId
   ratingController=new AbortController()
   const timeout=setTimeout(()=>ratingController?.abort(),45000)
@@ -529,7 +504,7 @@ $('#snap').onclick=async()=>{
   }
 }
 window.addEventListener('pagehide',()=>{++loadId;closeModal();$('#selfie').removeAttribute('src')})
-window.addEventListener('pageshow',e=>{if(e.persisted&&stats)home()})
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('#result').hidden&&!$('#portrait').hidden)home()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('video'))closeModal()})
 
 

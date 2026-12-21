@@ -1,6 +1,6 @@
 const $ = selector => document.querySelector(selector)
 const overlay = $('#overlay'), content = $('#content'), file = $('#file')
-let stats, score, stream, timer, ratingController, cameraId=0, loadId=0
+let score, stream, timer, ratingController, cameraId=0, loadId=0
 const icon = name => `<svg aria-hidden="true"><use href="#${name}"/></svg>`
 function message(text) {
   clearTimeout(timer)
@@ -44,7 +44,6 @@ function renderScore() {
 function reveal(values, photo, sample=false, shared=null) {
   ++loadId
   closeModal()
-  stats=values
   score=shared??combine(values)
   $('#portrait').hidden=!photo
   if(photo) {
@@ -52,7 +51,6 @@ function reveal(values, photo, sample=false, shared=null) {
     $('#selfie').alt=sample?'Sample selfie':'Your selfie'
     $('#sampleCaption').hidden=!sample
   }
-  $('#statsBtn').hidden=!values
   $('#again').innerHTML=icon('retry')+(values?'Try again':'Play now')
   $('#home').hidden=true
   $('#result').hidden=false
@@ -66,7 +64,6 @@ function home() {
   if(location.protocol==='file:') {
     if(location.hash) history.replaceState(null,'',location.pathname)
   } else history.replaceState(null,'','/')
-  stats=null
   score=null
   $('#selfie').removeAttribute('src')
   $('#result').hidden=true
@@ -75,23 +72,6 @@ function home() {
   window.scrollTo(0,0)
 }
 $('.logo').onclick=$('#again').onclick=home
-$('#statsBtn').onclick=()=>{
-  const draft=stats.slice()
-  dialog('Rig the meter',`<div class="stats">${labels.map((l,i)=>`<label>${l}<input type="range" min="10" max="100" value="${stats[i]}" aria-label="${l}"><output></output></label>`).join('')}</div>
-  <p class="fine">Gay + queer + reversed straight, averaged.</p>
-  <button class="btn primary" id="apply"></button>`)
-  const apply=$('#apply')
-  content.querySelectorAll('input').forEach((input,i)=>{
-    input.oninput=()=>{
-      draft[i]=Number(input.value)
-      input.nextElementSibling.value=number(draft[i])
-      input.setAttribute('aria-valuetext',number(draft[i])+' out of 10')
-      apply.textContent='Set to '+number(combine(draft))+' / 10'
-    }
-    input.oninput()
-  })
-  apply.onclick=()=>{stats=draft;score=combine(stats);closeModal();renderScore();$('#score').focus({preventScroll:true})}
-}
 $('#dial').innerHTML=meter(null,true)
 $('.sparks').innerHTML=star(37,48,42,'#ffdd30',9)+star(79,93,24,'#ffdd30',9)
 $('.bling').innerHTML=$('.sparks').innerHTML
@@ -103,7 +83,7 @@ for (const el of document.querySelectorAll('button.polaroid')) {
   el.querySelector('span').innerHTML=value+'<small>/10</small>'
   el.setAttribute('aria-label','Try sample '+(index+1)+', '+value+' out of ten')
   const sample=el.querySelector('img')
-  el.onclick=()=>reveal(samples[index].slice(),sample.src,true)
+  el.onclick=()=>reveal(samples[index],sample.src,true)
 }
 function frame(source,w,h,mirror=false) {
   const scale=Math.min(1,1280/Math.max(w,h))
@@ -124,7 +104,7 @@ async function analyze(photo) {
     $('#gotIt').onclick=closeModal
     return
   }
-  dialog('Reading your vibe…','<p>Clef 2 is rating all seven scores.</p><p class="fine">The photo is used for this AI rating, not saved by the game.</p>')
+  dialog('Processing…','<p class="fine">The photo is used for this AI rating, not saved by the game.</p>')
   const id=loadId
   ratingController=new AbortController()
   const timeout=setTimeout(()=>ratingController?.abort(),45000)
@@ -193,6 +173,6 @@ $('#snap').onclick=async()=>{
   }
 }
 window.addEventListener('pagehide',()=>{++loadId;closeModal();$('#selfie').removeAttribute('src')})
-window.addEventListener('pageshow',e=>{if(e.persisted&&stats)home()})
+window.addEventListener('pageshow',e=>{if(e.persisted&&!$('#result').hidden&&!$('#portrait').hidden)home()})
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&$('video'))closeModal()})
 
